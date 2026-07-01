@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026 FIFA World Cup Bracket - Vuja Tsoaela</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8f9fa;
+            --text-primary: #0d1b2a;
+            --text-secondary: #606f7b;
+            --accent-gold: #c9a84c;
+            --card-bg: #ffffff;
+            --border-color: #e2e8f0;
+            --shadow: rgba(0, 0, 0, 0.05);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0d1b2a;
+            --bg-secondary: #1b263b;
+            --text-primary: #f8f9fa;
+            --text-secondary: #a0aec0;
+            --card-bg: #1b263b;
+            --border-color: #415a77;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* FIX: body now uses flexbox so footer stays at bottom without position:absolute */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 20px 20px;
+        }
+
+        .title {
+            font-size: 2rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-family: 'Great Vibes', cursive;
+            font-size: 2.2rem;
+            color: var(--accent-gold);
+            margin-bottom: 10px;
+        }
+
+        .timestamp {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 6px var(--shadow);
+            z-index: 100;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: transform 0.2s;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+        }
+
+        /* FIX: removed height:100% and justify-content that did nothing without explicit parent height */
+        .bracket-container {
+            display: flex;
+            gap: 30px;
+            padding: 30px 40px;
+            overflow-x: auto;
+            align-items: flex-start;
+            flex: 1;
+            scrollbar-width: thin;
+        }
+
+        .round {
+            display: flex;
+            flex-direction: column;
+            min-width: 280px;
+            flex-shrink: 0;
+        }
+
+        .round-title {
+            text-align: center;
+            font-weight: 700;
+            font-size: 1rem;
+            text-transform: uppercase;
+            color: var(--accent-gold);
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .matches-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .match-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 14px;
+            box-shadow: 0 2px 4px var(--shadow);
+            transition: border-color 0.3s;
+        }
+
+        .match-card.winner-highlight {
+            border-color: var(--accent-gold);
+        }
+
+        .match-info {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .status-badge {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+        }
+
+        .status-badge.upcoming {
+            background: rgba(201, 168, 76, 0.15);
+            color: var(--accent-gold);
+        }
+
+        .team-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 0;
+            font-size: 0.9rem;
+        }
+
+        .team-name {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-weight: 600;
+        }
+
+        .team-score {
+            font-weight: 700;
+            font-size: 1rem;
+            min-width: 28px;
+            text-align: right;
+        }
+
+        .team-row.winner {
+            color: var(--accent-gold);
+        }
+
+        .team-row.eliminated {
+            opacity: 0.4;
+        }
+
+        /* FIX: use .team-label class for strikethrough, more reliable than span selector */
+        .team-row.eliminated .team-label {
+            text-decoration: line-through;
+        }
+
+        .watermark {
+            position: fixed;
+            bottom: 15px;
+            right: 20px;
+            font-family: 'Great Vibes', cursive;
+            font-size: 1.8rem;
+            color: var(--text-primary);
+            opacity: 0.12;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* FIX: footer uses margin-top:auto via flex body, no position:absolute needed */
+        footer {
+            text-align: center;
+            padding: 18px 20px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            margin-top: auto;
+        }
+
+        /* Mobile accordion */
+        .mobile-accordion {
+            display: none;
+            padding: 20px;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+            flex: 1;
+        }
+
+        .accordion-item {
+            margin-bottom: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            background: var(--card-bg);
+        }
+
+        .accordion-header {
+            background: var(--bg-secondary);
+            padding: 14px 16px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            color: var(--accent-gold);
+            user-select: none;
+        }
+
+        .accordion-arrow {
+            font-size: 0.75rem;
+            transition: transform 0.2s;
+        }
+
+        .accordion-item.active .accordion-arrow {
+            transform: rotate(180deg);
+        }
+
+        .accordion-content {
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+            padding: 14px;
+        }
+
+        .accordion-item.active .accordion-content {
+            display: flex;
+        }
+
+        @media (max-width: 992px) {
+            .bracket-container { display: none; }
+            .mobile-accordion { display: block; }
+            .title { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">🌙</button>
+
+    <header>
+        <h1 class="title">2026 FIFA World Cup Bracket</h1>
+        <div class="subtitle">Vuja Tsoaela</div>
+        <p class="timestamp">Last updated: 30 June 2026, 14:47 SAST</p>
+    </header>
+
+    <!-- FIX: was two <main> tags (invalid HTML), now both are <div> -->
+    <div class="bracket-container" id="desktopBracket"></div>
+    <div class="mobile-accordion" id="mobileBracket"></div>
+
+    <div class="watermark">Vuja Tsoaela</div>
+
+    <footer>Data current as of 30 June 2026. Regenerate for latest results.</footer>
+
+    <script>
+        const bracketData = [
+            {
+                roundName: "Round of 32",
+                matches: [
+                    { id: 1,  team1: { name: "South Africa",      flag: "🇿🇦", score: 0,       eliminated: true  }, team2: { name: "Canada",             flag: "🇨🇦", score: 1,       winner: true  }, info: "June 28",         status: "CONFIRMED" },
+                    { id: 2,  team1: { name: "Brazil",            flag: "🇧🇷", score: 2,       winner: true      }, team2: { name: "Japan",              flag: "🇯🇵", score: 1,       eliminated: true }, info: "June 29",         status: "CONFIRMED" },
+                    { id: 3,  team1: { name: "Germany",           flag: "🇩🇪", score: "1 (3)", eliminated: true  }, team2: { name: "Paraguay",           flag: "🇵🇾", score: "1 (4)", winner: true  }, info: "June 29 • Pens",  status: "CONFIRMED" },
+                    { id: 4,  team1: { name: "Netherlands",       flag: "🇳🇱", score: "1 (2)", eliminated: true  }, team2: { name: "Morocco",            flag: "🇲🇦", score: "1 (3)", winner: true  }, info: "June 30 • Pens",  status: "CONFIRMED" },
+                    { id: 5,  team1: { name: "Ivory Coast",       flag: "🇨🇮", score: 1,       eliminated: true  }, team2: { name: "Norway",             flag: "🇳🇴", score: 2,       winner: true  }, info: "June 30",         status: "CONFIRMED" },
+                    { id: 6,  team1: { name: "France",            flag: "🇫🇷", score: ""                         }, team2: { name: "Sweden",             flag: "🇸🇪", score: ""                        }, info: "June 30",         status: "UPCOMING"  },
+                    { id: 7,  team1: { name: "Mexico",            flag: "🇲🇽", score: ""                         }, team2: { name: "Ecuador",            flag: "🇪🇨", score: ""                        }, info: "July 1",          status: "UPCOMING"  },
+                    { id: 8,  team1: { name: "England",           flag: "🏴󠁧󠁢󠁥󠁮󠁧󠁿", score: ""                         }, team2: { name: "DR Congo",           flag: "🇨🇩", score: ""                        }, info: "July 1",          status: "UPCOMING"  },
+                    { id: 9,  team1: { name: "Belgium",           flag: "🇧🇪", score: ""                         }, team2: { name: "Senegal",            flag: "🇸🇳", score: ""                        }, info: "July 1",          status: "UPCOMING"  },
+                    { id: 10, team1: { name: "USA",               flag: "🇺🇸", score: ""                         }, team2: { name: "Bosnia-Herzegovina", flag: "🇧🇦", score: ""                        }, info: "July 1",          status: "UPCOMING"  },
+                    { id: 11, team1: { name: "Spain",             flag: "🇪🇸", score: ""                         }, team2: { name: "Austria",            flag: "🇦🇹", score: ""                        }, info: "July 2",          status: "UPCOMING"  },
+                    { id: 12, team1: { name: "Portugal",          flag: "🇵🇹", score: ""                         }, team2: { name: "Croatia",            flag: "🇭🇷", score: ""                        }, info: "July 3",          status: "UPCOMING"  },
+                    { id: 13, team1: { name: "Australia",         flag: "🇦🇺", score: ""                         }, team2: { name: "Egypt",              flag: "🇪🇬", score: ""                        }, info: "July 3",          status: "UPCOMING"  },
+                    { id: 14, team1: { name: "Argentina",         flag: "🇦🇷", score: ""                         }, team2: { name: "Cape Verde",         flag: "🇨🇻", score: ""                        }, info: "July 3",          status: "UPCOMING"  },
+                    { id: 15, team1: { name: "Colombia",          flag: "🇨🇴", score: ""                         }, team2: { name: "Ghana",              flag: "🇬🇭", score: ""                        }, info: "July 3",          status: "UPCOMING"  },
+                    { id: 16, team1: { name: "Switzerland",       flag: "🇨🇭", score: ""                         }, team2: { name: "Algeria",            flag: "🇩🇿", score: ""                        }, info: "July 3",          status: "UPCOMING"  }
+                ]
+            },
+            {
+                roundName: "Round of 16",
+                matches: [
+                    { id: 17, team1: { name: "Canada",            flag: "🇨🇦", score: "" }, team2: { name: "Morocco",               flag: "🇲🇦", score: "" }, info: "July 4 • Houston",        status: "UPCOMING" },
+                    { id: 18, team1: { name: "Paraguay",          flag: "🇵🇾", score: "" }, team2: { name: "France / Sweden",       flag: "🏳️", score: "" }, info: "July 4 • Philadelphia",   status: "UPCOMING" },
+                    { id: 19, team1: { name: "Brazil",            flag: "🇧🇷", score: "" }, team2: { name: "Norway",                flag: "🇳🇴", score: "" }, info: "July 5 • East Rutherford", status: "UPCOMING" },
+                    { id: 20, team1: { name: "Mexico / Ecuador",  flag: "🏳️", score: "" }, team2: { name: "England / DR Congo",    flag: "🏳️", score: "" }, info: "July 5 • Mexico City",    status: "UPCOMING" },
+                    { id: 21, team1: { name: "Portugal / Croatia",flag: "🏳️", score: "" }, team2: { name: "Spain / Austria",       flag: "🏳️", score: "" }, info: "July 6 • Dallas",         status: "UPCOMING" },
+                    { id: 22, team1: { name: "USA / Bosnia",      flag: "🏳️", score: "" }, team2: { name: "Belgium / Senegal",     flag: "🏳️", score: "" }, info: "July 6 • Seattle",        status: "UPCOMING" },
+                    { id: 23, team1: { name: "Australia / Egypt", flag: "🏳️", score: "" }, team2: { name: "Argentina / Cape Verde",flag: "🏳️", score: "" }, info: "July 7 • Atlanta",        status: "UPCOMING" },
+                    { id: 24, team1: { name: "Switzerland/Algeria",flag: "🏳️",score: "" }, team2: { name: "Colombia / Ghana",      flag: "🏳️", score: "" }, info: "July 7 • Vancouver",      status: "UPCOMING" }
+                ]
+            },
+            {
+                roundName: "Quarter Finals",
+                matches: [
+                    /* FIX: dates corrected from July 10/11/11/12 to July 9/9/10/10 per official schedule */
+                    { id: 25, team1: { name: "TBD", flag: "🏳️", score: "" }, team2: { name: "TBD", flag: "🏳️", score: "" }, info: "July 9",  status: "UPCOMING" },
+                    { id: 26, team1: { name: "TBD", flag: "🏳️", score: "" }, team2: { name: "TBD", flag: "🏳️", score: "" }, info: "July 9",  status: "UPCOMING" },
+                    { id: 27, team1: { name: "TBD", flag: "🏳️", score: "" }, team2: { name: "TBD", flag: "🏳️", score: "" }, info: "July 10", status: "UPCOMING" },
+                    { id: 28, team1: { name: "TBD", flag: "🏳️", score: "" }, team2: { name: "TBD", flag: "🏳️", score: "" }, info: "July 10", status: "UPCOMING" }
+                ]
+            },
+            {
+                roundName: "Semi Finals",
+                matches: [
+                    /* FIX: dates corrected from July 14/15 to July 13/14 per official schedule */
+                    { id: 29, team1: { name: "TBD", flag: "🏳️", score: "" }, team2: { name: "TBD", flag: "🏳️", score: "" }, info: "July 13", status: "UPCOMING" },
+                    { id: 30, team1: { name: "TBD", flag: "🏳️", score: "" }, team2: { name: "TBD", flag: "🏳️", score: "" }, info: "July 14", status: "UPCOMING" }
+                ]
+            },
+            {
+                /* FIX: Third Place playoff added, was missing entirely */
+                roundName: "3rd Place",
+                matches: [
+                    { id: 31, team1: { name: "TBD", flag: "🏳️", score: "" }, team2: { name: "TBD", flag: "🏳️", score: "" }, info: "July 18", status: "UPCOMING" }
+                ]
+            },
+            {
+                roundName: "Final",
+                matches: [
+                    { id: 32, team1: { name: "TBD", flag: "🏳️", score: "" }, team2: { name: "TBD", flag: "🏳️", score: "" }, info: "July 19 • MetLife Stadium", status: "UPCOMING" }
+                ]
+            }
+        ];
+
+        function createMatchCard(match) {
+            const hasWinner = match.team1.winner || match.team2.winner;
+            const scoreOrDash = (s) => (s !== "" && s !== undefined) ? s : '-';
+            return `
+                <div class="match-card ${hasWinner ? 'winner-highlight' : ''}">
+                    <div class="match-info">
+                        <span>${match.info}</span>
+                        <span class="status-badge ${match.status === 'UPCOMING' ? 'upcoming' : ''}">${match.status}</span>
+                    </div>
+                    <div class="team-row ${match.team1.winner ? 'winner' : ''} ${match.team1.eliminated ? 'eliminated' : ''}">
+                        <div class="team-name">
+                            <span>${match.team1.flag}</span>
+                            <span class="team-label">${match.team1.name}</span>
+                            ${match.team1.winner ? ' 👑' : ''}
+                        </div>
+                        <div class="team-score">${scoreOrDash(match.team1.score)}</div>
+                    </div>
+                    <div class="team-row ${match.team2.winner ? 'winner' : ''} ${match.team2.eliminated ? 'eliminated' : ''}">
+                        <div class="team-name">
+                            <span>${match.team2.flag}</span>
+                            <span class="team-label">${match.team2.name}</span>
+                            ${match.team2.winner ? ' 👑' : ''}
+                        </div>
+                        <div class="team-score">${scoreOrDash(match.team2.score)}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderDesktop() {
+            document.getElementById('desktopBracket').innerHTML = bracketData.map(round => `
+                <div class="round">
+                    <div class="round-title">${round.roundName}</div>
+                    <div class="matches-list">
+                        ${round.matches.map(createMatchCard).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderMobile() {
+            document.getElementById('mobileBracket').innerHTML = bracketData.map((round, i) => `
+                <div class="accordion-item ${i === 0 ? 'active' : ''}">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        ${round.roundName}
+                        <span class="accordion-arrow">▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        ${round.matches.map(createMatchCard).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleAccordion(header) {
+            header.parentElement.classList.toggle('active');
+        }
+
+        const themeBtn = document.getElementById('themeToggle');
+
+        /* FIX: icon now shows what you will SWITCH TO, not the current state */
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('wc2026-theme', theme);
+            themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
+        }
+
+        themeBtn.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme') || 'light';
+            setTheme(current === 'light' ? 'dark' : 'light');
+        });
+
+        const savedTheme = localStorage.getItem('wc2026-theme') || 'light';
+        setTheme(savedTheme);
+        renderDesktop();
+        renderMobile();
+    </script>
+</body>
+</html>
